@@ -67,7 +67,7 @@
             <select id="engineSelect">
               <option value="gemini">Gemini API（推薦・最自然）</option>
               <option value="openai">OpenAI 相容 API（DeepSeek / Ollama 等）</option>
-              <option value="google-free">Google 翻譯（免 Key・基本草稿）</option>
+              <option value="mymemory">MyMemory 翻譯（免 Key・支援 zh-HK）</option>
             </select>
           </div>
 
@@ -112,10 +112,10 @@
             </div>
           </div>
 
-          <!-- Google Free Note -->
-          <div id="googleFreeConfig" class="engine-config hidden">
+          <!-- MyMemory Free Note -->
+          <div id="mymemoryConfig" class="engine-config hidden">
             <div class="notice">
-              免 API Key 模式會透過 Google 翻譯 <code>ja → zh-TW</code>，並自動套用內建「台灣／內地 → 港式詞彙」轉換表。如想獲得地道廣東話口語或劇集對白潤飾，建議使用 <strong>Gemini API</strong> 或 <strong>OpenAI 相容 API</strong>。
+              免 API Key 模式會使用 <strong>MyMemory API</strong>（原生支援瀏覽器 CORS 及 <code>ja → zh-HK</code>），並自動套用內建港式詞彙轉換表。如想獲得更自然嘅地道廣東話口語或劇集對白潤飾，建議使用 <strong>Gemini API</strong> 或 <strong>OpenAI 相容 API</strong>。
             </div>
           </div>
 

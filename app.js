@@ -145,7 +145,7 @@
     engineSelect: $("engineSelect"),
     geminiConfig: $("geminiConfig"),
     openaiConfig: $("openaiConfig"),
-    googleFreeConfig: $("googleFreeConfig"),
+    mymemoryConfig: $("mymemoryConfig"),
     geminiApiKey: $("geminiApiKey"),
     geminiModel: $("geminiModel"),
     openaiBaseUrl: $("openaiBaseUrl"),
@@ -196,7 +196,9 @@
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
       if (saved.theme) document.documentElement.dataset.theme = saved.theme;
       updateThemeIcon();
-      if (saved.engine) els.engineSelect.value = saved.engine;
+      if (saved.engine) {
+        els.engineSelect.value = saved.engine === "google-free" ? "mymemory" : saved.engine;
+      }
       if (saved.geminiApiKey) els.geminiApiKey.value = saved.geminiApiKey;
       if (saved.geminiModel) els.geminiModel.value = saved.geminiModel;
       if (saved.openaiBaseUrl) els.openaiBaseUrl.value = saved.openaiBaseUrl;
@@ -280,7 +282,7 @@
     const engine = els.engineSelect.value;
     els.geminiConfig.classList.toggle("hidden", engine !== "gemini");
     els.openaiConfig.classList.toggle("hidden", engine !== "openai");
-    els.googleFreeConfig.classList.toggle("hidden", engine !== "google-free");
+    els.mymemoryConfig.classList.toggle("hidden", engine !== "mymemory");
   }
 
   // SRT Parsing & Formatting
@@ -702,17 +704,21 @@
     return parsed.translations;
   }
 
-  async function translateBatchGoogleFree(items, signal) {
+  async function translateBatchMyMemory(items, signal) {
     const results = [];
     for (const item of items) {
-      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=ja&tl=zh-TW&dt=t&q=${encodeURIComponent(item.text)}`;
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(item.text)}&langpair=ja|zh-HK`;
       const res = await fetch(url, { signal });
-      if (!res.ok) throw new Error(`Google 翻譯請求失敗 (${res.status})`);
+      if (!res.ok) throw new Error(`MyMemory 翻譯請求失敗 (${res.status})`);
       const data = await res.json();
-      const translated = Array.isArray(data?.[0])
-        ? data[0].map((seg) => seg[0] || "").join("")
-        : "";
-      results.push({ id: item.id, text: translated.trim() });
+      if (data?.responseStatus && Number(data.responseStatus) !== 200) {
+        throw new Error(`MyMemory 翻譯錯誤：${data.responseDetails || data.responseStatus}`);
+      }
+      const translated = String(data?.responseData?.translatedText || "").trim();
+      if (!translated) {
+        throw new Error("MyMemory 未回傳譯文");
+      }
+      results.push({ id: item.id, text: translated });
     }
     return results;
   }
@@ -722,7 +728,7 @@
     const engine = els.engineSelect.value;
     if (engine === "gemini") return translateBatchGemini(items, signal);
     if (engine === "openai") return translateBatchOpenAI(items, signal);
-    return translateBatchGoogleFree(items, signal);
+    return translateBatchMyMemory(items, signal);
   }
 
   // Translation Runner
@@ -732,7 +738,7 @@
 
     const engine = els.engineSelect.value;
     if (engine === "gemini" && !els.geminiApiKey.value.trim()) {
-      showToast("請先在左側輸入 Gemini API Key，或切換至「Google 翻譯（免 Key）」", "error");
+      showToast("請先在左側輸入 Gemini API Key，或切換至「MyMemory 翻譯（免 Key）」", "error");
       els.geminiApiKey.focus();
       return;
     }
@@ -750,8 +756,8 @@
     els.btnClearAll.disabled = true;
 
     const batchSize =
-      engine === "google-free"
-        ? Math.min(5, parseInt(els.batchSize.value, 10) || 5)
+      engine === "mymemory"
+        ? Math.min(4, parseInt(els.batchSize.value, 10) || 4)
         : Math.max(1, Math.min(50, parseInt(els.batchSize.value, 10) || 15));
 
     let completed = 0;

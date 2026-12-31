@@ -9,7 +9,7 @@
 3. 選擇翻譯引擎：
    - **Gemini API（推薦）**：輸入你的 Gemini API Key（只儲存於本機瀏覽器 `localStorage`）。
    - **OpenAI 相容 API**：支援 OpenAI、DeepSeek、OpenRouter、本地 Ollama 等。
-   - **Google 翻譯（免 Key）**：免 API Key 直接產生草稿，並自動套用內建台灣／內地 → 港式詞彙轉換表。
+   - **MyMemory 翻譯（免 Key）**：原生支援瀏覽器 CORS 及 `ja → zh-HK`，免 API Key 直接產生草稿，並自動套用內建港式詞彙轉換表。
 4. 選擇 **港式中文風格**：
    - 港式書面語（標準香港字幕）
    - 地道廣東話口語（動畫／綜藝／日常）
